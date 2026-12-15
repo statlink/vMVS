@@ -3,6 +3,7 @@ vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALS
 
   runtime <- proc.time()
   if ( !is.matrix(y) )  y <- angles_to_xy_rcpp(y, rads, ncores = 1L)
+  x <- as.matrix(x)
 
   dm <- dim(x)
   n <- dm[1]   ;   p <- dm[2]
@@ -20,6 +21,8 @@ vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALS
   p.eff <- p - length(const)   ## number of genuine candidate predictors (used by the eBIC)
   maxk <- min(p.eff, n - 3)    ## largest model allowed
 
+  ## candidate with the largest squared inner product with the residuals; when cols is
+  ## given, candidates (numerically) collinear with the selected set are skipped and returned
   pick <- function(res, ii, cols = NULL) {
     if ( length(ii) == 0 )  return( list(sel = NA, drop = NULL) )
     r <- Rfast::eachcol.apply(x, res[, 1], indices = ii)^2 + Rfast::eachcol.apply(x, res[, 2], indices = ii)^2
@@ -36,30 +39,15 @@ vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALS
     list(sel = NA, drop = drop)
   }
 
-  ## von Mises regression on the given columns; NULL if it fails or is non-finite
-  fitvm <- function(cols) {
-    xs <- x[, cols, drop = FALSE]
-    m <- tryCatch( vMVS::vm.reg(y, xs, xnew = xs, tol = tol, maxiters = maxiters, ncores = ncores),
-                   error = function(e) NULL )
-    if ( is.null(m) || !is.finite(m$loglik) || any( !is.finite(m$est) ) )  NULL  else  m
-  }
-
-  ## p-value of a permutation test; 1 (i.e. stop) if it fails or is non-finite
-  ptest <- function(expr) {
-    val <- tryCatch( expr, error = function(e) NA )
-    if ( length(val) != 1 || !is.finite(val) )  1  else  val
-  }
-
-  ## permutation p-value with B permutations, for the candidate xk given the selected set xs
-  ## (xs = NULL means the null model). Assumes perm.reg0/perm.reg1 return (s + 1) / (B + 1),
-  ## where s = number of permuted statistics >= the observed one.
+  ## permutation p-value with B permutations for the candidate xk given the selected set xs
+  ## (xs = NULL: null model). Returns 1 (i.e. stop) if the test fails or is non-finite.
   permp <- function(xk, xs, B) {
-    if ( is.null(xs) ) {
-      ptest( vMVS::perm.reg0( y, xk, R = B, tol = tol, maxiters = maxiters, ncores = ncores ) )
-    } else {
-      ptest( vMVS::perm.reg1( y, x = xk, xsel = xs, R = B, tol = tol,
-                              maxiters = maxiters, ncores = ncores ) )
-    }
+    val <- tryCatch(
+      if ( is.null(xs) ) {
+        perm.reg0(y, xk, R = B, tol = tol, maxiters = maxiters, ncores = ncores)
+      } else  perm.reg1(y, x = xk, xsel = xs, R = B, tol = tol, maxiters = maxiters, ncores = ncores),
+      error = function(e) NA )
+    if ( length(val) != 1 || !is.finite(val) )  1  else  val
   }
 
   ## the test actually used: either R permutations at once, or 199 first and the
@@ -70,15 +58,14 @@ vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALS
     if ( !sequential || R <= 199 )  return( permp(xk, xs, R) )
     ep <- permp(xk, xs, 199)
     s1 <- round(ep * 200) - 1                       ## exceedances among the first 199
-    if ( s1 == 0  ||  s1 + 1 > alpha * (R + 1) )  return(ep)   ## decision already clear
+    if ( s1 == 0  ||  s1 + 1 > alpha * (R + 1) )  return(ep)
     R2 <- R - 199
     ep2 <- permp(xk, xs, R2)
     s2 <- round(ep2 * (R2 + 1)) - 1                 ## exceedances among the remaining R2
     (s1 + s2 + 1) / (R + 1)
   }
 
-  ## null model: vMF on the circle = von Mises, so its loglik is on the same scale as
-  ## vm.reg's, provided vm.reg includes the -n * log(2 * pi) constant
+  ## null model: vMF on the circle = von Mises, same log-likelihood scale as vm.reg
   lik <- Rfast::vmf.mle(y, tol = tol)$loglik
   yc <- Rfast::eachrow( y, Rfast::colmeans(y), oper = "-" )
   sel <- pick( yc, ind[ind > 0] )$sel
@@ -91,14 +78,18 @@ vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALS
     sela <- c(sela, sel)
     ind[sela] <- 0
 
-    mod <- fitvm(sela)
-    if ( is.null(mod) ) {
+    xs <- x[, sela, drop = FALSE]
+    mod <- tryCatch( vm.reg(y, xs, xnew = xs, tol = tol, maxiters = maxiters, ncores = 1L),
+                     error = function(e) NULL )
+    if ( is.null(mod) || !is.finite(mod$loglik) || any( !is.finite(mod$est) ) ) {
       sela <- sela[-length(sela)]
       rho[i] <- 1
       break
     }
     lik[i - 1] <- mod$loglik
-    res <- y - mod$est * mod$A1
+    ## E(y) = A1(kappa_i) * mu_i; A1 recomputed from the final kappa_i
+    A1 <- besselI(mod$ki, 1, expon.scaled = TRUE) / besselI(mod$ki, 0, expon.scaled = TRUE)
+    res <- y - mod$est * as.vector(A1)
 
     pk <- pick( res, ind[ind > 0], sela )
     ind[pk$drop] <- 0   ## collinear with the selected set now, so also later (the span only grows)
@@ -115,8 +106,7 @@ vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALS
   if ( len > 0 ) {
     k <- 0:len
     gam <- max( 0, min( 1, 1 - log(n) / ( 2 * log(p.eff) ) + 0.05 ) )
-    ## each covariate adds 2 coefficients in vm.reg (one per coordinate of the mean direction);
-    ## change 2 * k to k if it adds only one
+    ## each covariate adds 2 coefficients in vm.reg (one per column of be)
     ebic <-  -2 * pvalue.res[, 2] + 2 * k * log(n) + 2 * gam * lchoose(p.eff, k)
     khat <- which.min(ebic)
     ebic.res <- cbind( pvalue.res[1:khat, , drop = FALSE], eBIC = ebic[1:khat] )
