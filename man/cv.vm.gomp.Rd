@@ -11,8 +11,8 @@ regression.
 }
 
 \usage{
-cv.vm.gomp(y, x, rads = TRUE, alpha = 0.05, R = 499L, tol = 1e-6, maxiters = 500L,
-ncores = 1L, nfolds = 10, folds = NULL, seed = NULL)
+cv.vm.gomp(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALSE, tol = 1e-6,
+maxiters = 500L, ncores = 1L, nfolds = 10, folds = NULL, seed = NULL)
 }
 
 \arguments{
@@ -33,6 +33,12 @@ The significance level.
 \item{R}{
 How many permutations to perform for the hypothesis testing of each candidate
 predictor variable
+}
+\item{sequential}{
+If you set this equal to TRUE, the following takes place. Instead of performing R permutations,
+it performs 199 permutations. If the p-value is less than 0.005 or greater than \eqn{\alpha}*R,
+then the hypothesis testing stops and this is the p-value. Otherwise the hypothesis testing procedure
+runs the extra permutations (R - 199 + 2) and computes the p-value.
 }
 \item{tol}{
 The tolerance value to terminate the Newton-Raphson algorithm.

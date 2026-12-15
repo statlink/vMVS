@@ -1,5 +1,5 @@
-cv.vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, tol = 1e-6, maxiters = 500L,
-                       ncores = 1L, nfolds = 10, folds = NULL, seed = NULL) {
+cv.vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALSE, tol = 1e-6,
+                       maxiters = 500L, ncores = 1L, nfolds = 10, folds = NULL, seed = NULL) {
 
   runtime <- proc.time()
   if ( !is.matrix(y) )  y <- angles_to_xy_rcpp(y, rads, ncores = 1L)
@@ -31,7 +31,7 @@ cv.vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, tol = 1e-6, ma
     te <- folds[[ i ]]
     xtest <- x[te, , drop = FALSE]    ;   ytest <- y[te, , drop = FALSE]
     xtrain <- x[-te, , drop = FALSE]  ;   ytrain <- y[-te, , drop = FALSE]
-    mod <- vMVS::vm.gomp(ytrain, xtrain, alpha = alpha, R = R, tol = tol,
+    mod <- vMVS::vm.gomp(ytrain, xtrain, alpha = alpha, R = R, sequential = sequential, tol = tol,
                          maxiters = maxiters, ncores = ncores)
     sel.p <- mod$pvalue.res[-1, 1]
     sel.e <- if ( is.null(mod$ebic.res) )  numeric(0)  else  mod$ebic.res[-1, 1]

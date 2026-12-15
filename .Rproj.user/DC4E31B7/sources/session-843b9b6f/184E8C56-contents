@@ -1,7 +1,0 @@
-useDynLib(vMVS, .registration=TRUE)
-importFrom(Rcpp, evalCpp)
-importFrom(RcppParallel,RcppParallelLibs)
-importFrom("Rfast", standardise, vmf.mle, rowsums, eachcol.apply)
-importFrom("stats", model.matrix)
-
-export(vm.reg, perm.reg0, perm.reg1, vm.gomp)
