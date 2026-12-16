@@ -21,22 +21,29 @@ vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALS
   p.eff <- p - length(const)   ## number of genuine candidate predictors (used by the eBIC)
   maxk <- min(p.eff, n - 3)    ## largest model allowed
 
-  ## candidate with the largest squared inner product with the residuals; when cols is
-  ## given, candidates (numerically) collinear with the selected set are skipped and returned
+  ## candidate with the largest normalised association with the residuals:
+  ##   g_j / ||v_j||^2,  g_j = ||R' x_j||^2,  v_j = residual of x_j after projecting it on [1, x_S],
+  ##   ||v_j||^2 = (n - 1)(1 - R^2_{j|S}).
+  ## At the first step (cols = NULL) ||v_j||^2 = n - 1 for all j, so g_j alone gives the same ranking.
+  ## Candidates (numerically) collinear with the selected set (1 - R^2_{j|S} <= 1e-6, i.e. VIF >= 1e6)
+  ## are returned in drop and removed permanently by the caller.
   pick <- function(res, ii, cols = NULL) {
     if ( length(ii) == 0 )  return( list(sel = NA, drop = NULL) )
-    r <- Rfast::eachcol.apply(x, res[, 1], indices = ii)^2 + Rfast::eachcol.apply(x, res[, 2], indices = ii)^2
-    o <- order(r, decreasing = TRUE)
-    cand <- ii[o][ r[o] > 0 ]
-    if ( is.null(cols) )  return( list(sel = cand[1], drop = NULL) )
-    qrs <- qr( cbind(1, x[, cols, drop = FALSE]) )
-    drop <- NULL
-    for ( k in cand ) {
-      e <- qr.resid( qrs, x[, k] )
-      if ( sum(e^2) / ssx > 1e-6 )  return( list(sel = k, drop = drop) )
-      drop <- c(drop, k)
+    g <- Rfast::eachcol.apply(x, res[, 1], indices = ii)^2 + Rfast::eachcol.apply(x, res[, 2], indices = ii)^2
+    if ( is.null(cols) ) {
+      crit <- g
+      drop <- NULL
+    } else {
+      qrs <- qr( cbind(1, x[, cols, drop = FALSE]) )
+      V <- qr.resid( qrs, x[, ii, drop = FALSE] )
+      den <- Rfast::colsums(V^2)            ## ||v_j||^2 = (n - 1)(1 - R^2_{j|S})
+      ok <- den / ssx > 1e-6
+      drop <- ii[!ok]
+      crit <- numeric( length(ii) )
+      crit[ok] <- g[ok] / den[ok]
     }
-    list(sel = NA, drop = drop)
+    if ( !any(crit > 0) )  return( list(sel = NA, drop = drop) )
+    list( sel = ii[ which.max(crit) ], drop = drop )
   }
 
   ## permutation p-value with B permutations for the candidate xk given the selected set xs
@@ -46,7 +53,7 @@ vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALS
       if ( is.null(xs) ) {
         perm.reg0(y, xk, R = B, tol = tol, maxiters = maxiters, ncores = ncores)
       } else  perm.reg1(y, x = xk, xsel = xs, R = B, tol = tol, maxiters = maxiters, ncores = ncores),
-      error = function(e) NA )
+                        error = function(e) NA )
     if ( length(val) != 1 || !is.finite(val) )  1  else  val
   }
 
