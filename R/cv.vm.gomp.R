@@ -1,12 +1,11 @@
 cv.vm.gomp <- function(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALSE, tol = 1e-6,
-                       maxiters = 500L, ncores = 1L, nfolds = 10, folds = NULL, seed = NULL) {
+                       maxiters = 500L, ncores = 1L, nfolds = 10, folds = NULL) {
 
   runtime <- proc.time()
   if ( !is.matrix(y) )  y <- angles_to_xy_rcpp(y, rads, ncores = 1L)
   n <- dim(y)[1]
   ina <- 1:n
-  if ( is.null(folds) )  folds <- Directional::makefolds(ina, nfolds = nfolds,
-                                                         stratified = FALSE, seed = seed)
+  if ( is.null(folds) )  folds <- Directional::makefolds(ina, nfolds = nfolds, stratified = FALSE)
   nfolds <- length(folds)
   perf <- matrix(nrow = nfolds, ncol = 2)
 

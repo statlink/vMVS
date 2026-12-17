@@ -12,7 +12,7 @@ regression.
 
 \usage{
 cv.vm.gomp(y, x, rads = TRUE, alpha = 0.05, R = 499L, sequential = FALSE, tol = 1e-6,
-maxiters = 500L, ncores = 1L, nfolds = 10, folds = NULL, seed = NULL)
+maxiters = 500L, ncores = 1L, nfolds = 10, folds = NULL)
 }
 
 \arguments{
@@ -55,9 +55,6 @@ The number of folds to create.
 }
 \item{folds}{
 If you aleady have the list with the folds pass it here.
-}
-\item{seed}{
-If you want the folds to be the same type a seed number here.
 }
 }
 
