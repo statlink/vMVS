@@ -4,5 +4,6 @@ importFrom(RcppParallel,RcppParallelLibs)
 importFrom("Rfast", standardise, vmf.mle, rowsums, eachcol.apply)
 importFrom("stats", model.matrix, coef)
 importFrom("Directional", makefolds)
+importFrom("glmnet", glmnet)
 
 export(vm.reg, perm.reg0, perm.reg1, vm.gomp, cv.vm.gomp, vm.lasso, vm.alasso)
