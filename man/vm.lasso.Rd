@@ -2,11 +2,11 @@
 \alias{vm.lasso}
 \alias{vm.alasso}
 \title{
-von Mises regression model
+LASSO and ALASSO von Mises regression
 }
 
 \description{
-von Mises regression model.
+LASSO and ALASSO von Mises regression.
 }
 
 \usage{
@@ -49,9 +49,6 @@ The maximum number of iterations to perfom the linearized LASSO at each value of
 The new values of some independent variable(s) whose circular values you want
 to predict. The can be Euclidean or categorical. If you have no new x values,
 leave it NULL (default).
-}
-\item{tol}{
-The tolerance value to terminate the Newton-Raphson algorithm.
 }
 \item{ncores}{
 The number of cores to use. If greater than 1, parallel computing will take
@@ -104,7 +101,7 @@ Christos Adam \email{econp266@econ.soc.uoc.gr}.
 }
 
 \examples{
-x <- matrix( rnorm(400), ncol = 4)
-y <- runif(100, 0, pi)
-mod <- vm.reg(y, x)
+x <- matrix( rnorm(500 * 50), ncol = 50)
+y <- runif(500, 0, 2 * pi)
+mod <- vm.lasso(y, x)
 }
