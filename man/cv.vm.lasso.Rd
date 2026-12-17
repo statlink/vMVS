@@ -37,10 +37,6 @@ The number of \eqn{\lambda} values to use, if the sequence is not provided.
 \item{tol}{
 The tolerance value to terminate the linearised LASSO at each value of \eqn{\lambda}.
 }
-\item{init}{
-Do you have initial values to begin the adaptive LASSO? If not, these are
-computed internally.
-}
 \item{maxit}{
 The maximum number of iterations to perfom the linearized LASSO at each value of
 \eqn{\lambda}.
