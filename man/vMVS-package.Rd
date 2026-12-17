@@ -2,11 +2,11 @@
 \alias{vMVS-package}
 \docType{package}
 \title{
-Variable selection algorithms for the von Mises regression
+Variable Selection Algorithms for the von Mises Regression
 }
 
 \description{
-Variable selection algorithms for the von Mises regression.
+Variable Selection Algorithms for the von Mises Regression.
 }
 
 \details{
@@ -14,7 +14,7 @@ Variable selection algorithms for the von Mises regression.
 Package: \tab vMVS\cr
 Type: \tab Package\cr
 Version: \tab 1.0 \cr
-Date: \tab 2026-12-17\cr
+Date: \tab 2026-12-18\cr
 License: \tab GPL-2\cr
 }
 }
