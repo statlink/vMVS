@@ -41,7 +41,7 @@ place.
 }
 
 \details{
-The functions performs regression using circular distributions.
+The function performs von Mises regression.
 }
 
 \value{
@@ -50,7 +50,7 @@ A list including:
 A matrix with the estimated regression coefficients
 }
 \item{loglik}{
-The value of the maximised log-likelihood of the chosen distribution.
+The value of the maximised log-likelihood.
 }
 \item{ki}{
 The concentration parameters for each observation.
@@ -71,7 +71,7 @@ Statistics and Computing, 30(1): 153--165.
 }
 
 \author{
-Michail Tsagris and Christos Adam
+Michail Tsagris and Christos Adam.
 
 R implementation and documentation: Michail Tsagris \email{mtsagris@uoc.gr} and
 Christos Adam \email{econp266@econ.soc.uoc.gr}.
@@ -85,7 +85,7 @@ Christos Adam \email{econp266@econ.soc.uoc.gr}.
 }
 
 \examples{
-x <- matrix( rnorm(400), ncol = 4)
-y <- runif(100, 0, pi)
-mod <- vm.reg(y, x)
+x <- matrix( rnorm(500 * 50), ncol = 50)
+y <- runif(500, 0, 2 * pi)
+mod <- vm.lasso(y, x)
 }

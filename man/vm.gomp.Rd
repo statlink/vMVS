@@ -59,7 +59,7 @@ The \eqn{\gamma}-OMP adopted to the von Mises regression.
 \value{
 A list including:
 \item{runtime}{
-The runtime of the algorithm
+The runtime of the algorithm.
 }
 \item{pvalue.res}{
 A matrix with three columns. The selected variable(s), the log-likelihood
