@@ -5,7 +5,6 @@ Version: 1.0
 Authors@R: c(person("Michail", "Tsagris", role = c("aut", "cre"), email = "mtsagris@uoc.gr"),
              person("Christos", "Adam", role = "aut", email = "econp266@econ.soc.uoc.gr",
              comment = c(ORCID = "0009-0003-3244-7034")))
-Author: Michail Tsagris [aut, cre]
 Maintainer: Michail Tsagris <mtsagris@uoc.gr>
 Description: Functions to perform variable selection for the von Mises regression model, using the circular gamma-OMP, the Least absolute and shrinkage selection operator (LASSO) and adaptive LASSO. References include: Tsagris, Adam, Perdikis and Pantazis <doi:10.13140/RG.2.2.33561.86888>, Tsagris, Papadovasilakis, Lakiotaki and Tsamardinos <doi:10.1109/TCBB.2020.3029952>,  Paine, Preston, Tsagris and Wood (2020) <doi:10.1007/s11222-019-09872-2>. 
 License: GPL (>= 2)
